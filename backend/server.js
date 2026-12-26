@@ -12,6 +12,23 @@ app.use(express.json());
 
 const authRoutes = require("./routes/authRoutes");
 app.use("/api", authRoutes);
+
+const restaurantRoutes = require("./routes/restaurantRoutes");
+
+app.use("/api/restaurants", restaurantRoutes); 
+
+const menuRoutes = require("./routes/menuRoutes");
+
+app.use("/api/menus", menuRoutes);
+
+const cartRoutes = require("./routes/cartRoutes");
+
+app.use("/api/cart", cartRoutes);
+
+
+const orderRoutes = require("./routes/orderRoutes");
+app.use("/api/orders", orderRoutes);
+
 const authMiddleware = require("./middleware/authMiddleware");
 
 app.get("/api/profile", authMiddleware, (req, res) => {
