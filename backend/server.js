@@ -3,68 +3,86 @@ const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
 
-require("./database/db");
+// Database connection
+const db = require("./database/db");
+
+// Import restaurant and dish data
+require("./database/importData");
 
 const app = express();
 
+// Middleware
 app.use(cors());
 app.use(express.json());
 
-// AUTH ROUTES
+// Auth routes
 const authRoutes = require("./routes/authRoutes");
 app.use("/api", authRoutes);
 
-// RESTAURANT ROUTES
+// Restaurant routes
 const restaurantRoutes = require("./routes/restaurantRoutes");
 app.use("/api/restaurants", restaurantRoutes);
 
-// MENU ROUTES
+// Menu routes
 const menuRoutes = require("./routes/menuRoutes");
 app.use("/api/menus", menuRoutes);
 
-// CART ROUTES
+// Cart routes
 const cartRoutes = require("./routes/cartRoutes");
 app.use("/api/cart", cartRoutes);
 
-// ORDER ROUTES
+// Order routes
 const orderRoutes = require("./routes/orderRoutes");
 app.use("/api/orders", orderRoutes);
 
-// AI AGENT ROUTES
+// AI agent routes
 const agentRoutes = require("./routes/agentRoutes");
 app.use("/api/agent", agentRoutes);
 
-// AUTHENTICATION MIDDLEWARE
+// Authentication middleware
 const authMiddleware = require("./middleware/authMiddleware");
 
-// PROFILE API
+// Profile API
 app.get("/api/profile", authMiddleware, (req, res) => {
-  const db = require("./database/db");
+  try {
+    const user = db.prepare(`
+      SELECT id, name, email, diet, allergens, city, budget, address
+      FROM users
+      WHERE id = ?
+    `).get(req.user.id);
 
-  const user = db.prepare(
-    "SELECT id, name, email, diet, allergens, city, budget, address FROM users WHERE id = ?"
-  ).get(req.user.id);
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found"
+      });
+    }
 
-  if (!user) {
-    return res.status(404).json({
-      message: "User not found"
+    return res.status(200).json({
+      success: true,
+      message: "Authenticated successfully",
+      user
+    });
+
+  } catch (error) {
+    console.error("Profile error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to retrieve profile"
     });
   }
-
-  res.json({
-    message: "Authenticated successfully",
-    user
-  });
 });
 
-// HEALTH CHECK
+// Health check
 app.get("/api/health", (req, res) => {
   res.status(200).json({
+    success: true,
     status: "ok"
   });
 });
 
-// START SERVER
+// Start server
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
