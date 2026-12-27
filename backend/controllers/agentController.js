@@ -36,7 +36,7 @@ async function chatWithGenie(req, res) {
     });
 
     const transport = new StreamableHTTPClientTransport(
-      new URL("http://localhost:3001/mcp"),
+     new URL(process.env.MCP_SERVER_URL || "http://localhost:3001/mcp"),
       {
         requestInit: {
           headers: {
